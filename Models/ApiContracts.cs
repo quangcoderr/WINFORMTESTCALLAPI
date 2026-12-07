@@ -14,16 +14,6 @@ namespace EidVerify.WinForms.Models
         [property: JsonPropertyName("authentication_source")] string? AuthenticationSource);
 
     /// <summary>
-    /// Phản hồi từ POST /api/v1/eid/verify/mock (đúng 5 trường chuẩn "responds" của RAR).
-    /// </summary>
-    public sealed record MockVerifyResponse(
-        [property: JsonPropertyName("responseId")] string ResponseId,
-        [property: JsonPropertyName("exitcode")] int ExitCode,
-        [property: JsonPropertyName("result")] bool Result,
-        [property: JsonPropertyName("message")] string Message,
-        [property: JsonPropertyName("time")] long Time);
-
-    /// <summary>
     /// Body gửi vào POST /api/v1/eid/verify (chỉ gồm đúng 6 trường dữ liệu theo tài liệu RAR:
     /// 5 trường body + diaChi để Backend đưa lên HTTP Header dia_chi và ký RSA).
     /// </summary>
@@ -36,9 +26,9 @@ namespace EidVerify.WinForms.Models
         [property: JsonPropertyName("authenticationSource")] string? AuthenticationSource);
 
     /// <summary>
-    /// Phản hồi chuẩn từ POST /api/v1/eid/verify.
+    /// Phản hồi chuẩn thống nhất từ cả POST /api/v1/eid/verify/mock và POST /api/v1/eid/verify.
     /// </summary>
-    public sealed record RealVerifyResponse(
+    public sealed record VerifyEidResponse(
         [property: JsonPropertyName("correlationId")] string? CorrelationId,
         [property: JsonPropertyName("requestId")] string? RequestId,
         [property: JsonPropertyName("responseId")] string? ResponseId,

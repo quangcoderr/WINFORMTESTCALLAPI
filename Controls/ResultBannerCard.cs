@@ -38,6 +38,7 @@ namespace EidVerify.WinForms.Controls
             {
                 Text = initialTitle,
                 Dock = DockStyle.Fill,
+                UseMnemonic = false,
                 ForeColor = UiPalette.TextPrimary,
                 Font = UiFonts.BannerTitle,
                 TextAlign = ContentAlignment.MiddleLeft
@@ -47,6 +48,7 @@ namespace EidVerify.WinForms.Controls
             {
                 Text = initialSubtitle,
                 Dock = DockStyle.Fill,
+                UseMnemonic = false,
                 ForeColor = UiPalette.TextSecondary,
                 Font = UiFonts.BodyMedium,
                 TextAlign = ContentAlignment.MiddleLeft,

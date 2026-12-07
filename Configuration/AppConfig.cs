@@ -27,12 +27,25 @@ namespace EidVerify.WinForms.Configuration
 
         public static readonly IReadOnlyList<MockScenarioPreset> MockPresets = new MockScenarioPreset[]
         {
-            new("Thẻ hợp lệ  (001099000000 → exitcode 0, true)", "001099000000"),
-            new("Sai số CCCD  (001099000001 → exitcode 1, false)", "001099000001"),
-            new("Sai địa chỉ  (001099000004 → exitcode 4, false)", "001099000004"),
-            new("Sai chứng thư số  (001099000006 → exitcode 6, false)", "001099000006"),
-            new("exitcode 0 nhưng result=false  (001099000010)", "001099000010"),
-            new("Lỗi validate < 12 số  (12345 → HTTP 400)", "12345")
+            new("Thẻ hợp lệ (001099000000 → HTTP 200 · VALID · exitCode 0)", "001099000000"),
+            new("Sai số CCCD (001099000001 → HTTP 200 · INVALID_CARD · exitCode 1)", "001099000001"),
+            new("Sai địa chỉ (001099000004 → HTTP 200 · INVALID_CARD · exitCode 4)", "001099000004"),
+            new("Sai chứng thư số (001099000006 → HTTP 200 · INVALID_CARD · exitCode 6)", "001099000006"),
+            new("exitCode 0 nhưng result=false (001099000010 → HTTP 200 · INVALID_CARD)", "001099000010"),
+            new("Sai loại licenseID — exitcode 2 (001099000002 → HTTP 503 · ẩn exitCode)", "001099000002"),
+            new("Sai device_type — exitcode 3 (001099000003 → HTTP 503 · ẩn exitCode)", "001099000003"),
+            new("Sai vendor name — exitcode 5 (001099000005 → HTTP 503 · ẩn exitCode)", "001099000005"),
+            new("Sai user — exitcode 7 (001099000007 → HTTP 503 · ẩn exitCode)", "001099000007"),
+            new("Lỗi kiểm tra licenseID — exitcode 8 (001099000008 → HTTP 503 · ẩn exitCode)", "001099000008"),
+            new("License hết hạn — exitcode 9 (001099000009 → HTTP 503 · ẩn exitCode)", "001099000009"),
+            new("Lỗi kiểm tra user — exitcode 10 (001099000110 → HTTP 503 · ẩn exitCode)", "001099000110"),
+            new("Thông tin user không hợp lệ — exitcode 11 (001099000011 → HTTP 503)", "001099000011"),
+            new("Quá giới hạn tần suất RAR (001099000429 → HTTP 429 · RATE_LIMITED)", "001099000429"),
+            new("Lỗi HSM / ký số (001099000500 → HTTP 503 · SERVICE_UNAVAILABLE)", "001099000500"),
+            new("Mất kết nối VPN RAR (001099000502 → HTTP 503 · SERVICE_UNAVAILABLE)", "001099000502"),
+            new("Quá thời gian chờ RAR (001099000504 → HTTP 503 · SERVICE_UNAVAILABLE)", "001099000504"),
+            new("Chữ ký phản hồi RAR sai (001099000999 → HTTP 502 · SIGNATURE_VERIFICATION_FAILED)", "001099000999"),
+            new("Lỗi validate < 12 số (12345 → HTTP 400 · Bad Request)", "12345")
         };
     }
 }

@@ -212,7 +212,7 @@ namespace EidVerify.WinForms.Views
             }
         }
 
-        private string RenderResult(ApiCallResult<RealVerifyResponse> call)
+        private string RenderResult(ApiCallResult<VerifyEidResponse> call)
         {
             if (call.IsTransportError)
             {
@@ -224,8 +224,11 @@ namespace EidVerify.WinForms.Views
             if (call.ParsedResponse is not null && !string.IsNullOrWhiteSpace(call.ParsedResponse.Status))
             {
                 var data = call.ParsedResponse;
+                Color statusColor;
+
                 if (call.HttpStatusCode == 200 && data.IsValid)
                 {
+                    statusColor = UiPalette.EmeraldText;
                     _banner.SetSuccess(
                         $"✓  XÁC THỰC THÀNH CÔNG — {data.Status}",
                         $"exitCode = {data.ExitCode?.ToString() ?? "null"} • Thời gian: {call.ElapsedMs} ms",
@@ -233,6 +236,7 @@ namespace EidVerify.WinForms.Views
                 }
                 else if (call.HttpStatusCode == 200)
                 {
+                    statusColor = UiPalette.AmberText;
                     _banner.SetWarning(
                         $"✕  THẺ KHÔNG HỢP LỆ — {data.Status}",
                         $"exitCode = {data.ExitCode?.ToString() ?? "null"} • Thời gian: {call.ElapsedMs} ms",
@@ -240,6 +244,7 @@ namespace EidVerify.WinForms.Views
                 }
                 else
                 {
+                    statusColor = UiPalette.RedText;
                     _banner.SetError(
                         $"Lỗi {data.Status}",
                         $"{data.Message} • {call.ElapsedMs} ms",
@@ -247,13 +252,13 @@ namespace EidVerify.WinForms.Views
                 }
 
                 _lblStatus.Text = data.Status ?? "-";
-                _lblStatus.ForeColor = data.IsValid ? UiPalette.EmeraldText : UiPalette.RedText;
+                _lblStatus.ForeColor = statusColor;
                 _lblIsValid.Text = data.IsValid ? "true  (Hợp lệ)" : "false  (Không hợp lệ)";
-                _lblIsValid.ForeColor = data.IsValid ? UiPalette.EmeraldText : UiPalette.RedText;
+                _lblIsValid.ForeColor = data.IsValid ? UiPalette.EmeraldText : statusColor;
                 _lblExitCode.Text = data.ExitCode?.ToString() ?? "(ẩn / null)";
                 _lblMessage.Text = data.Message ?? "-";
                 _lblRequestId.Text = data.RequestId ?? "-";
-                _lblResponseId.Text = data.ResponseId ?? "-";
+                _lblResponseId.Text = data.ResponseId ?? "(null)";
                 _lblVerifiedAt.Text = data.VerifiedAtUtc?
                     .ToOffset(AppConfig.VietnamUtcOffset)
                     .ToString("yyyy-MM-dd HH:mm:ss +07:00") ?? "-";

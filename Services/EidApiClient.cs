@@ -79,26 +79,26 @@ namespace EidVerify.WinForms.Services
             }
         }
 
-        public Task<ApiCallResult<MockVerifyResponse>> VerifyMockAsync(
+        public Task<ApiCallResult<VerifyEidResponse>> VerifyMockAsync(
             string baseUrl,
             string? apiKey,
             MockVerifyRequest request,
             CancellationToken cancellationToken = default)
         {
-            return PostJsonAsync<MockVerifyRequest, MockVerifyResponse>(
+            return PostJsonAsync<MockVerifyRequest, VerifyEidResponse>(
                 CombineUrl(baseUrl, AppConfig.MockVerifyPath),
                 apiKey,
                 request,
                 cancellationToken);
         }
 
-        public Task<ApiCallResult<RealVerifyResponse>> VerifyRealRarAsync(
+        public Task<ApiCallResult<VerifyEidResponse>> VerifyRealRarAsync(
             string baseUrl,
             string? apiKey,
             RealVerifyRequest request,
             CancellationToken cancellationToken = default)
         {
-            return PostJsonAsync<RealVerifyRequest, RealVerifyResponse>(
+            return PostJsonAsync<RealVerifyRequest, VerifyEidResponse>(
                 CombineUrl(baseUrl, AppConfig.RealVerifyPath),
                 apiKey,
                 request,
@@ -186,17 +186,6 @@ namespace EidVerify.WinForms.Services
             return trimmed.Length < 8
                 ? new string('*', trimmed.Length)
                 : $"{trimmed[..4]}****{trimmed[^4..]}";
-        }
-
-        public static string FormatUnixTimeVn(long unixSeconds)
-        {
-            if (unixSeconds <= 0)
-            {
-                return unixSeconds.ToString();
-            }
-
-            var vnTime = DateTimeOffset.FromUnixTimeSeconds(unixSeconds).ToOffset(AppConfig.VietnamUtcOffset);
-            return $"{unixSeconds}  ({vnTime:yyyy-MM-dd HH:mm:ss} GMT+7)";
         }
 
         public static string? NullIfWhiteSpace(string? value) =>

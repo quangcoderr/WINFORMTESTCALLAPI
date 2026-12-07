@@ -177,6 +177,7 @@ namespace EidVerify.WinForms.Theme
                 Text = description,
                 Dock = DockStyle.Top,
                 AutoSize = true,
+                UseMnemonic = false,
                 MaximumSize = new Size(470, 0),
                 ForeColor = UiPalette.TextSecondary,
                 Font = UiFonts.Caption

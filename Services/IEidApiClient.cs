@@ -9,13 +9,13 @@ namespace EidVerify.WinForms.Services
     {
         Task<HealthCheckResult> CheckHealthAsync(string baseUrl, CancellationToken cancellationToken = default);
 
-        Task<ApiCallResult<MockVerifyResponse>> VerifyMockAsync(
+        Task<ApiCallResult<VerifyEidResponse>> VerifyMockAsync(
             string baseUrl,
             string? apiKey,
             MockVerifyRequest request,
             CancellationToken cancellationToken = default);
 
-        Task<ApiCallResult<RealVerifyResponse>> VerifyRealRarAsync(
+        Task<ApiCallResult<VerifyEidResponse>> VerifyRealRarAsync(
             string baseUrl,
             string? apiKey,
             RealVerifyRequest request,

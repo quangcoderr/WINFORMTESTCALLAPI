@@ -11,7 +11,8 @@ using EidVerify.WinForms.Theme;
 namespace EidVerify.WinForms.Views
 {
     /// <summary>
-    /// Màn hình kiểm thử API Mock (POST /api/v1/eid/verify/mock — đúng 5 trường body snake_case theo tài liệu RAR).
+    /// Màn hình kiểm thử API Mock (POST /api/v1/eid/verify/mock — gửi 5 trường snake_case,
+    /// nhận phản hồi và mã lỗi HTTP 200/429/502/503 giống hệt API chính /api/v1/eid/verify).
     /// </summary>
     public sealed class MockVerifyView : UserControl
     {
@@ -27,11 +28,13 @@ namespace EidVerify.WinForms.Views
         private RoundedButton _btnSend = null!;
 
         private ResultBannerCard _banner = null!;
-        private Label _lblResponseId = null!;
+        private Label _lblStatus = null!;
+        private Label _lblIsValid = null!;
         private Label _lblExitCode = null!;
-        private Label _lblResult = null!;
         private Label _lblMessage = null!;
-        private Label _lblTime = null!;
+        private Label _lblRequestId = null!;
+        private Label _lblResponseId = null!;
+        private Label _lblVerifiedAt = null!;
         private JsonCodeViewer _jsonViewer = null!;
 
         public event Action<CallHistoryItem>? CallCompleted;
@@ -73,11 +76,11 @@ namespace EidVerify.WinForms.Views
             form.Controls.Add(UiFactory.CreateEndpointHeader(
                 "POST",
                 AppConfig.MockVerifyPath,
-                "Gửi đúng 5 trường body snake_case theo tài liệu RAR. Không gọi RAR thật, luôn trả HTTP 200 (5 trường responds).",
+                "Gửi 5 trường body snake_case theo tài liệu RAR. Không gọi RAR thật, nhưng trả cùng cấu trúc & mã lỗi (200/429/502/503) giống API chính.",
                 UiPalette.EmeraldSoft,
                 UiPalette.EmeraldText));
 
-            form.Controls.Add(UiFactory.CreateFieldCaption("Kịch bản test nhanh (tự điền id_card)"));
+            form.Controls.Add(UiFactory.CreateFieldCaption("Một số mock test nhanh (tự điền id_card)"));
             form.Controls.Add(BuildPresetSelector());
 
             form.Controls.Add(UiFactory.CreateFieldCaption("id_card *", "12 chữ số CCCD"));
@@ -173,12 +176,12 @@ namespace EidVerify.WinForms.Views
             };
             stack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             stack.RowStyles.Add(new RowStyle(SizeType.Absolute, 84));
-            stack.RowStyles.Add(new RowStyle(SizeType.Absolute, 182));
+            stack.RowStyles.Add(new RowStyle(SizeType.Absolute, 238));
             stack.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
             _banner = new ResultBannerCard(
                 "Sẵn sàng kiểm thử API Mock",
-                "Bấm nút \"Gửi API Mock\" bên trái để nhận đúng 5 trường responds từ máy chủ.");
+                "Chọn kịch bản lỗi/thành công bên trái để nhận phản hồi giống hệt API chính (/api/v1/eid/verify).");
             stack.Controls.Add(_banner, 0, 0);
 
             var summaryCard = new RoundedPanel
@@ -188,19 +191,23 @@ namespace EidVerify.WinForms.Views
                 Margin = new Padding(0, 10, 0, 10)
             };
 
-            _lblResponseId = UiFactory.CreateValueCellLabel();
+            _lblStatus = UiFactory.CreateValueCellLabel(bold: true);
+            _lblIsValid = UiFactory.CreateValueCellLabel(bold: true);
             _lblExitCode = UiFactory.CreateValueCellLabel();
-            _lblResult = UiFactory.CreateValueCellLabel(bold: true);
             _lblMessage = UiFactory.CreateValueCellLabel();
-            _lblTime = UiFactory.CreateValueCellLabel();
+            _lblRequestId = UiFactory.CreateValueCellLabel();
+            _lblResponseId = UiFactory.CreateValueCellLabel();
+            _lblVerifiedAt = UiFactory.CreateValueCellLabel();
 
             summaryCard.Controls.Add(UiFactory.CreateKeyValueTable(new[]
             {
-                ("responseId", _lblResponseId),
-                ("exitcode", _lblExitCode),
-                ("result", _lblResult),
+                ("status", _lblStatus),
+                ("isValid", _lblIsValid),
+                ("exitCode", _lblExitCode),
                 ("message", _lblMessage),
-                ("time", _lblTime)
+                ("requestId", _lblRequestId),
+                ("responseId", _lblResponseId),
+                ("verifiedAtUtc", _lblVerifiedAt)
             }));
             stack.Controls.Add(summaryCard, 0, 1);
 
@@ -245,7 +252,7 @@ namespace EidVerify.WinForms.Views
             }
         }
 
-        private string RenderResult(ApiCallResult<MockVerifyResponse> call)
+        private string RenderResult(ApiCallResult<VerifyEidResponse> call)
         {
             if (call.IsTransportError)
             {
@@ -254,32 +261,51 @@ namespace EidVerify.WinForms.Views
                 return "Lỗi mạng";
             }
 
-            if (call.HttpStatusCode == 200 && call.ParsedResponse is not null)
+            if (call.ParsedResponse is not null && !string.IsNullOrWhiteSpace(call.ParsedResponse.Status))
             {
                 var data = call.ParsedResponse;
-                if (data.Result)
+                Color statusColor;
+
+                if (call.HttpStatusCode == 200 && data.IsValid)
                 {
+                    statusColor = UiPalette.EmeraldText;
                     _banner.SetSuccess(
-                        "✓  HỢP LỆ — result: true",
-                        $"exitcode = {data.ExitCode} • Thời gian phản hồi: {call.ElapsedMs} ms",
+                        $"✓  XÁC THỰC THÀNH CÔNG — {data.Status}",
+                        $"exitCode = {data.ExitCode?.ToString() ?? "null"} • Thời gian phản hồi: {call.ElapsedMs} ms",
+                        $"HTTP 200 • {call.ElapsedMs} ms");
+                }
+                else if (call.HttpStatusCode == 200)
+                {
+                    statusColor = UiPalette.AmberText;
+                    _banner.SetWarning(
+                        $"✕  THẺ KHÔNG HỢP LỆ — {data.Status}",
+                        $"exitCode = {data.ExitCode?.ToString() ?? "null"} • Thời gian phản hồi: {call.ElapsedMs} ms",
                         $"HTTP 200 • {call.ElapsedMs} ms");
                 }
                 else
                 {
-                    _banner.SetWarning(
-                        "✕  KHÔNG HỢP LỆ — result: false",
-                        $"exitcode = {data.ExitCode} • Thời gian phản hồi: {call.ElapsedMs} ms",
-                        $"HTTP 200 • {call.ElapsedMs} ms");
+                    statusColor = UiPalette.RedText;
+                    _banner.SetError(
+                        $"Lỗi {data.Status}",
+                        $"{data.Message} • {call.ElapsedMs} ms",
+                        $"HTTP {call.HttpStatusCode}");
                 }
 
-                _lblResponseId.Text = data.ResponseId;
-                _lblExitCode.Text = data.ExitCode.ToString();
-                _lblResult.Text = data.Result ? "true  (Hợp lệ)" : "false  (Không hợp lệ)";
-                _lblResult.ForeColor = data.Result ? UiPalette.EmeraldText : UiPalette.RedText;
-                _lblMessage.Text = data.Message;
-                _lblTime.Text = EidApiClient.FormatUnixTimeVn(data.Time);
+                _lblStatus.Text = data.Status ?? "-";
+                _lblStatus.ForeColor = statusColor;
+                _lblIsValid.Text = data.IsValid ? "true  (Hợp lệ)" : "false  (Không hợp lệ)";
+                _lblIsValid.ForeColor = data.IsValid ? UiPalette.EmeraldText : statusColor;
+                _lblExitCode.Text = data.ExitCode?.ToString() ?? "(ẩn / null)";
+                _lblMessage.Text = data.Message ?? "-";
+                _lblRequestId.Text = data.RequestId ?? "-";
+                _lblResponseId.Text = data.ResponseId ?? "(null)";
+                _lblVerifiedAt.Text = data.VerifiedAtUtc?
+                    .ToOffset(AppConfig.VietnamUtcOffset)
+                    .ToString("yyyy-MM-dd HH:mm:ss +07:00") ?? "-";
 
-                return data.Result ? $"VALID (exitcode={data.ExitCode})" : $"INVALID (exitcode={data.ExitCode})";
+                return data.ExitCode is not null
+                    ? $"{data.Status} (exitCode={data.ExitCode})"
+                    : $"{data.Status} (HTTP {call.HttpStatusCode})";
             }
 
             _banner.SetError(
@@ -292,12 +318,15 @@ namespace EidVerify.WinForms.Views
 
         private void ClearFields()
         {
-            _lblResponseId.Text = "-";
+            _lblStatus.Text = "-";
+            _lblStatus.ForeColor = UiPalette.TextPrimary;
+            _lblIsValid.Text = "-";
+            _lblIsValid.ForeColor = UiPalette.TextPrimary;
             _lblExitCode.Text = "-";
-            _lblResult.Text = "-";
-            _lblResult.ForeColor = UiPalette.TextPrimary;
             _lblMessage.Text = "-";
-            _lblTime.Text = "-";
+            _lblRequestId.Text = "-";
+            _lblResponseId.Text = "-";
+            _lblVerifiedAt.Text = "-";
         }
     }
 }
